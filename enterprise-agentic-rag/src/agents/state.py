@@ -5,6 +5,7 @@ Shared state schema for the LangGraph pipeline.
 Every node receives and returns a partial (or full) AgentState dict.
 LangGraph merges the returned dict into the running state automatically.
 """
+
 from typing import TypedDict, List, Dict, Optional, Any
 
 

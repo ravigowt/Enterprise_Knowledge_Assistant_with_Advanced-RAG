@@ -22,13 +22,15 @@ class HallucinationGuard:
     # Sentence splitting
     # ----------------------------
     def _split_sentences(self, text: str) -> List[str]:
-        sents = re.split(r'(?<=[.!?])\s+', text.strip())
+        sents = re.split(r"(?<=[.!?])\s+", text.strip())
         return [s for s in sents if len(s.split()) > 3]
 
     # ----------------------------
     # Compute semantic support
     # ----------------------------
-    def evaluate(self, summary: str, docs: List[Document]) -> List[Tuple[str, float, str]]:
+    def evaluate(
+        self, summary: str, docs: List[Document]
+    ) -> List[Tuple[str, float, str]]:
         """
         Compare each summary sentence against retrieved docs
         and return (sentence, max_score, status).
@@ -47,8 +49,12 @@ class HallucinationGuard:
             sims = cosine_similarity(q_vec, X).flatten()
             max_sim = float(np.max(sims)) if len(sims) > 0 else 0.0
 
-            status = "✅ Supported" if max_sim >= self.threshold else "⚠️ Possibly Hallucinated"
-            hallucination_result = (max_sim < self.threshold)
+            status = (
+                "✅ Supported"
+                if max_sim >= self.threshold
+                else "⚠️ Possibly Hallucinated"
+            )
+            hallucination_result = max_sim < self.threshold
             results.append((sent, round(max_sim, 3), status, hallucination_result))
 
         return results

@@ -12,19 +12,19 @@ from langchain_community.vectorstores import Chroma
 from langchain_core.documents import Document
 from pathlib import Path
 
-
 # Load .env from the project root, no matter where the script is run from
 load_dotenv(dotenv_path=Path(__file__).resolve().parents[2] / ".env")
 
 # Load config.json from the project root (config/ folder)
 CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "config.json"
 
+
 def load_config(path: Path = CONFIG_PATH) -> dict:
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-def get_embedding_model(provider: str , embedded_model:str):
+def get_embedding_model(provider: str, embedded_model: str):
 
     provider = provider.lower().strip()
 
@@ -36,10 +36,7 @@ def get_embedding_model(provider: str , embedded_model:str):
 
         print("Loading OpenAI embedding model...")
 
-        return OpenAIEmbeddings(
-            model=embedded_model,
-            api_key=api_key
-        )
+        return OpenAIEmbeddings(model=embedded_model, api_key=api_key)
 
     elif provider in ["gemini", "google"]:
         api_key = os.getenv("GOOGLE_API_KEY")
@@ -50,14 +47,12 @@ def get_embedding_model(provider: str , embedded_model:str):
         print("Loading Google embedding model...")
 
         return GoogleGenerativeAIEmbeddings(
-            model=embedded_model,
-            google_api_key=api_key
+            model=embedded_model, google_api_key=api_key
         )
 
     else:
-        raise ValueError(
-            f"Unsupported embedding provider: {provider}"
-        )
+        raise ValueError(f"Unsupported embedding provider: {provider}")
+
 
 class VectorStoreManager:
 
@@ -67,98 +62,68 @@ class VectorStoreManager:
         vector_cfg = config.get("vector_store", {})
 
         self.embeddings = get_embedding_model(
-            config["embedding_provider"],
-            config["embedding_model"]
+            config["embedding_provider"], config["embedding_model"]
         )
 
         self.db_type = vector_cfg["type"].lower()
-        self.db_path = vector_cfg.get("local", {}).get("storage_path", "vectorstores/faiss_index")
+        self.db_path = vector_cfg.get("local", {}).get(
+            "storage_path", "vectorstores/faiss_index"
+        )
 
     def create_index(self, documents):
 
         if self.db_type == "faiss":
 
             vector_store = FAISS.from_documents(
-                documents=documents,
-                embedding=self.embeddings
+                documents=documents, embedding=self.embeddings
             )
 
-            vector_store.save_local(
-                self.db_path
-            )
+            vector_store.save_local(self.db_path)
 
             return vector_store
 
         elif self.db_type == "chroma":
-            
+
             vector_store = Chroma.from_documents(
                 documents=documents,
                 embedding=self.embeddings,
-                persist_directory=self.db_path
+                persist_directory=self.db_path,
             )
 
             return vector_store
 
-        raise ValueError(
-            f"Unsupported vector DB: {self.db_type}"
-        )
+        raise ValueError(f"Unsupported vector DB: {self.db_type}")
 
     def load_index(self):
 
         if self.db_type == "faiss":
 
             return FAISS.load_local(
-                self.db_path,
-                self.embeddings,
-                allow_dangerous_deserialization=True
+                self.db_path, self.embeddings, allow_dangerous_deserialization=True
             )
 
         elif self.db_type == "chroma":
 
             return Chroma(
-                persist_directory=self.db_path,
-                embedding_function=self.embeddings
+                persist_directory=self.db_path, embedding_function=self.embeddings
             )
 
-        raise ValueError(
-            f"Unsupported vector DB: {self.db_type}"
-        )
+        raise ValueError(f"Unsupported vector DB: {self.db_type}")
 
-    def similarity_search(
-        self,
-        query: str,
-        k: int = 5
-    ):
+    def similarity_search(self, query: str, k: int = 5):
 
         db = self.load_index()
 
-        return db.similarity_search(
-            query=query,
-            k=k
-        )
+        return db.similarity_search(query=query, k=k)
 
-    def similarity_search_with_score(
-        self,
-        query: str,
-        k: int = 5
-    ):
+    def similarity_search_with_score(self, query: str, k: int = 5):
 
         db = self.load_index()
 
-        return db.similarity_search_with_score(
-            query=query,
-            k=k
-        )
+        return db.similarity_search_with_score(query=query, k=k)
 
-    def get_retriever(
-        self,
-        k: int = 5
-    ):
+    def get_retriever(self, k: int = 5):
 
         db = self.load_index()
 
-        return db.as_retriever(
-            search_kwargs={
-                "k": k
-            }
-        )
+        return db.as_retriever(search_kwargs={"k": k})

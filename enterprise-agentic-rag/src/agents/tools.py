@@ -3,27 +3,16 @@ from src.pipeline.rag_pipeline import RAGPipeline
 
 class AgentTools:
 
-    def __init__(
-        self,
-        rag_pipeline: RAGPipeline
-    ):
+    def __init__(self, rag_pipeline: RAGPipeline):
         self.rag_pipeline = rag_pipeline
 
-    def search_tool(
-        self,
-        query: str
-    ):
+    def search_tool(self, query: str):
 
         result = self.rag_pipeline.ask(query)
 
-        return {
-            "response": result["answer"]
-        }
+        return {"response": result["answer"]}
 
-    def summary_tool(
-        self,
-        query: str
-    ):
+    def summary_tool(self, query: str):
 
         prompt = f"""
 Summarize the following topic.
@@ -39,14 +28,9 @@ Provide:
 
         result = self.rag_pipeline.ask(prompt)
 
-        return {
-            "response": result["answer"]
-        }
+        return {"response": result["answer"]}
 
-    def compare_tool(
-        self,
-        query: str
-    ):
+    def compare_tool(self, query: str):
 
         prompt = f"""
 Compare the entities mentioned below.
@@ -64,14 +48,9 @@ Use tabular format whenever possible.
 
         result = self.rag_pipeline.ask(prompt)
 
-        return {
-            "response": result["answer"]
-        }
+        return {"response": result["answer"]}
 
-    def multi_hop_tool(
-        self,
-        query: str
-    ):
+    def multi_hop_tool(self, query: str):
 
         prompt = f"""
 Answer the question by combining findings
@@ -85,6 +64,4 @@ Provide a comprehensive answer.
 
         result = self.rag_pipeline.ask(prompt)
 
-        return {
-            "response": result["answer"]
-        }
+        return {"response": result["answer"]}

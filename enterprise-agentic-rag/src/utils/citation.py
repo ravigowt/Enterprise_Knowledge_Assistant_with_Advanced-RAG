@@ -22,7 +22,7 @@ class CitationEngine:
     def _split_sentences(self, text: str) -> List[str]:
         # Splits the input text into sentences using punctuation (., !, ?) as boundaries,
         # then returns only those sentences that have more than 3 words.
-        sents = re.split(r'(?<=[.!?])\s+', text.strip())
+        sents = re.split(r"(?<=[.!?])\s+", text.strip())
         return [s for s in sents if len(s.split()) > 3]
 
     # -----------------------------------------------------
@@ -49,10 +49,10 @@ class CitationEngine:
 
             # Converts each summary sentence into a TF-IDF vector, computes its similarity to each source document,
             # and finds the indices of the top-k most similar documents.
-            
+
             q_vec = self.vectorizer.transform([sent])
             sims = cosine_similarity(q_vec, X).flatten()
-            top_indices = np.argsort(sims)[::-1][:self.top_k]
+            top_indices = np.argsort(sims)[::-1][: self.top_k]
 
             # For each of the top similar documents (with similarity above 0.05),
             # get the source filename from its metadata and add it to the list of matched sources.
@@ -68,7 +68,7 @@ class CitationEngine:
             # After this line runs: matched_sources = ["file1.txt", "file2.txt", "file3.txt"]
 
             # Append inline citation
-            citation_str = ", ".join(matched_sources[:self.top_k])
+            citation_str = ", ".join(matched_sources[: self.top_k])
             if citation_str:
                 citations.append(f"{sent} [{citation_str}]")
             else:
