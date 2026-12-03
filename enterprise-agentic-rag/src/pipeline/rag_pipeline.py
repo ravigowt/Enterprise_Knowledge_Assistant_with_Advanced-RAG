@@ -118,25 +118,13 @@ Answer:
         top_k: int = 3
     ) -> Dict:
 
-        # =========================
-        # Memory
-        # =========================
-
         history = self.memory.get_context()
-
-        # =========================
-        # Retrieval
-        # =========================
 
         retrieved_docs = (
             self.retriever.retrieve(
                 query=query
             )
         )
-
-        # =========================
-        # Re-Ranking
-        # =========================
 
         reranked_results = (
             self.reranker.rerank_with_scores(
@@ -152,10 +140,6 @@ Answer:
             in reranked_results
         ]
 
-        # =========================
-        # Context
-        # =========================
-
         context = self._build_context(
             reranked_docs
         )
@@ -166,18 +150,11 @@ Answer:
             history
         )
 
-
-        # =========================
-        # LLM Response
-        # =========================
         response = self.llm.invoke(
             prompt
         )
 
         answer = response.content
-        # =========================
-        # Hallucination Guard
-        # =========================
 
         guardrail_report = (
             self.hallucination_guard.evaluate(
@@ -192,17 +169,10 @@ Answer:
                 "this answer from the available documents."
             )
 
-        # =========================
-        # citations
-        # =========================
 
         citation_engine = CitationEngine()
         citation_answer = citation_engine.generate_citations(answer,reranked_docs)
-        
-        
-        # =========================
-        # Save Memory
-        # =========================
+    
 
         self.memory.add_interaction(
             user_query=query,

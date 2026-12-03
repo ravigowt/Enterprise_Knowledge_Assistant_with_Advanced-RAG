@@ -1,0 +1,23 @@
+{
+  "llm_provider": "openai",
+  "llm_model_name":"gpt-4o-mini",
+  "llm_temperature":"0.2",
+  "embedding_provider": "openai",
+  "embedding_model" : "text-embedding-3-small",
+  "cross_encoder_model_name": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "llm_rerank_model_name":"gpt-4o-mini",
+  "vector_store": {
+    "type": "faiss", 
+    "local": {
+       "storage_path": "vectorstores/faiss_index"
+    }
+  },
+  "chunking": {
+    "chunk_size": 500,
+    "chunk_overlap": 100
+  },
+  "bm25": {
+    "k1": 1.5,
+    "b": 0.75
+  }
+}

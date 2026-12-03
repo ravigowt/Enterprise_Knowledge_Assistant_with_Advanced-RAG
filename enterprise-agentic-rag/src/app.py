@@ -2,6 +2,7 @@ import tempfile
 from pathlib import Path
 import re
 import streamlit as st
+import json
 
 from src.document_loader import load_document
 from src.chunking import split_documents
@@ -38,6 +39,11 @@ from src.agents.graph import (
     EnterpriseAgent
 )
 
+
+def load_config(path: Path) -> dict:
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
 # --------------------------------------------------
 # Streamlit Config
 # --------------------------------------------------
@@ -66,6 +72,8 @@ if "agent" not in st.session_state:
 # Sidebar
 # --------------------------------------------------
 
+llm_config = Path(__file__).resolve().parents[1] / "config" / "config.json"
+
 with st.sidebar:
 
     st.header("Knowledge Base")
@@ -85,6 +93,17 @@ with st.sidebar:
             "Gemini"
         ]
     )
+
+    if llm_provider == "OpenAI":
+        llm_config = Path(__file__).resolve().parents[1] / "config" / "config_open_ai.json"
+    else:
+        llm_config = Path(__file__).resolve().parents[1] / "config" / "config_google.json"
+
+    config = load_config(llm_config)
+    st.info(
+        f"Model: {config["llm_model_name"]}"
+    )
+       
 
     mode = st.radio(
         "Mode",
@@ -134,6 +153,8 @@ if process_btn and uploaded_files:
                     doc
                 ))
 
+
+
         # -------------------------
         # Vector Store
         # -------------------------
@@ -151,7 +172,8 @@ if process_btn and uploaded_files:
         # -------------------------
 
         bm25 = BM25Retriever(
-            chunks
+            chunks,
+            llm_config
         )
 
         # -------------------------
@@ -167,7 +189,7 @@ if process_btn and uploaded_files:
         # Reranker
         # -------------------------
 
-        reranker = LLMReranker()
+        reranker = LLMReranker(llm_config)
 
         # -------------------------
         # Hallucination Guard
@@ -189,7 +211,8 @@ if process_btn and uploaded_files:
             retriever=hybrid,
             reranker=reranker,
             memory=memory,
-            hallucination_guard=guard
+            hallucination_guard=guard,
+            config_path=llm_config
         )
 
         # -------------------------
@@ -208,13 +231,17 @@ if process_btn and uploaded_files:
             agent
         )
 
+        
         st.success(
             f"""
 Loaded {len(docs)} documents
 
 Created {len(chunks)} chunks
+
 """
         )
+
+
         st.write("Start the Question...!")
 
 # --------------------------------------------------
@@ -331,3 +358,4 @@ if st.button("🗑️ Clear Chat"):
     if "memory" in st.session_state:
         st.session_state.memory.clear()
     st.rerun()
+
