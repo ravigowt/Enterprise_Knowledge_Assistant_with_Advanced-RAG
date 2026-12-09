@@ -7,10 +7,12 @@ import docx
 
 
 def text_to_doc(text: str, source: str = "inline") -> Document:
+    """Create a LangChain document from text and its source identifier."""
     return Document(page_content=text, metadata={"source": source})
 
 
 def load_txt(path: str) -> List[Document]:
+    """Load a text file into a single document."""
     if not os.path.exists(path):
         raise FileNotFoundError(path)
     with open(path, "r", encoding="utf-8", errors="ignore") as f:
@@ -19,6 +21,7 @@ def load_txt(path: str) -> List[Document]:
 
 
 def load_pdf(path: str) -> List[Document]:
+    """Load each PDF page as a separate document."""
     reader = pypdf.PdfReader(path)
     docs = []
     for i, page in enumerate(reader.pages):
@@ -28,6 +31,7 @@ def load_pdf(path: str) -> List[Document]:
 
 
 def load_docx(path: str) -> List[Document]:
+    """Load non-empty paragraphs from a DOCX file into one document."""
     doc = docx.Document(path)
     paragraphs = [p.text for p in doc.paragraphs if p.text and p.text.strip()]
     text = "\n\n".join(paragraphs)
@@ -35,6 +39,7 @@ def load_docx(path: str) -> List[Document]:
 
 
 def load_document(path_or_url: str) -> List[Document]:
+    """Load a supported text, Markdown, PDF, or DOCX path."""
     ext = os.path.splitext(path_or_url)[1].lower()
 
     if ext in [".txt", "md"]:

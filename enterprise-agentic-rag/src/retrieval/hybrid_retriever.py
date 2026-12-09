@@ -4,13 +4,14 @@ from langchain_core.documents import Document
 
 class HybridRetriever:
     def __init__(self, vector_manager, bm25_retriever):
+        """Initialize the semantic and lexical retriever components."""
         self.vector_manager = vector_manager
         self.bm25_retriever = bm25_retriever
 
     def retrieve(
         self, query: str, vector_k: int = 5, bm25_k: int = 5
     ) -> List[Document]:
-
+        """Combine vector and BM25 results, removing duplicate document-content pairs."""
         # Semantic Search
         vector_docs = self.vector_manager.similarity_search(query=query, k=vector_k)
 

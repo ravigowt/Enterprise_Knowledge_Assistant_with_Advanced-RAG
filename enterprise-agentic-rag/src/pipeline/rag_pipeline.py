@@ -17,6 +17,7 @@ CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "config.json"
 
 
 def load_config(path: Path = CONFIG_PATH) -> dict:
+    """Load and return the JSON configuration at ``path``."""
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -31,6 +32,7 @@ class RAGPipeline:
         hallucination_guard: HallucinationGuard,
         config_path=CONFIG_PATH,
     ):
+        """Initialize the pipeline and configure its selected chat-model provider."""
         self.retriever = retriever
         self.reranker = reranker
         self.memory = memory
@@ -57,11 +59,11 @@ class RAGPipeline:
             raise ValueError(f"❌ Unsupported LLM provider: {provider}")
 
     def _build_context(self, docs: List[Document]) -> str:
-
+        """Concatenate document contents into the context sent to the LLM."""
         return "\n\n".join([doc.page_content for doc in docs])
 
     def _extract_sources(self, docs: List[Document]) -> List[str]:
-
+        """Return unique source metadata values in their first-seen order."""
         sources = []
 
         for doc in docs:
@@ -74,7 +76,7 @@ class RAGPipeline:
         return sources
 
     def _build_prompt(self, query: str, context: str, history: str) -> str:
-
+        """Build an answer prompt containing the query, history, and retrieved context."""
         return f"""
 You are an Enterprise Knowledge Assistant.
 
@@ -98,7 +100,7 @@ Answer:
 """
 
     def ask(self, query: str, top_k: int = 3) -> Dict:
-
+        """Retrieve, rerank, validate, cite, and answer a user query."""
         history = self.memory.get_context()
 
         retrieved_docs = self.retriever.retrieve(query=query)

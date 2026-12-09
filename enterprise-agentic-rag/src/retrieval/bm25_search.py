@@ -7,6 +7,7 @@ CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "config.json"
 
 
 def load_config(path: Path = CONFIG_PATH) -> dict:
+    """Load and return the JSON configuration at ``path``."""
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -14,7 +15,7 @@ def load_config(path: Path = CONFIG_PATH) -> dict:
 class BM25Retriever:
     def __init__(self, documents: list[Document], config_path=CONFIG_PATH):
         """
-        Initialize BM25 with document collection.
+        Initialize BM25 indexing for the supplied documents.
         """
         self.config = load_config(config_path)
         self.documents = documents
@@ -29,7 +30,7 @@ class BM25Retriever:
 
     def search(self, query: str, k: int = 5):
         """
-        Returns top-k documents with BM25 scores.
+        Return up to ``k`` documents ranked by descending BM25 score.
         """
 
         tokenized_query = query.lower().split()
@@ -44,7 +45,7 @@ class BM25Retriever:
 
     def search_documents(self, query: str, k: int = 5):
         """
-        Returns only documents.
+        Return the documents from :meth:`search` without their scores.
         """
 
         results = self.search(query=query, k=k)

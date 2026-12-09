@@ -25,6 +25,8 @@ from src.agents.graph import EnterpriseAgent
 
 
 def load_config(path: Path) -> dict:
+    """Load JSON configuration from the specified path."""
+
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -185,7 +187,8 @@ Created {len(chunks)} chunks
 # Chat History
 # --------------------------------------------------
 def split_answer_and_sources(text):
-    """
+    """Split an answer into citation-free text and sorted source names.
+
     Returns:
     {
         "answer": "<full answer without citations>",

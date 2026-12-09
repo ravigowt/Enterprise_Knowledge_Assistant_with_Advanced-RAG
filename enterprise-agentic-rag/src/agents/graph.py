@@ -16,6 +16,7 @@ from src.agents.nodes import (
 class EnterpriseAgent:
 
     def __init__(self, rag_pipeline):
+        """Build the enterprise query workflow around a RAG pipeline."""
 
         self.tools = AgentTools(rag_pipeline)
 
@@ -55,10 +56,12 @@ class EnterpriseAgent:
         self.graph = workflow.compile()
 
     def route_decision(self, state):
+        """Return the route selected by the router node."""
 
         return state["route"]
 
     def ask(self, question: str):
+        """Process a question through the workflow and return its answer."""
 
         result = self.graph.invoke({"question": question, "tools": self.tools})
 

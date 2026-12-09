@@ -9,6 +9,7 @@ CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "config.json"
 
 
 def load_config(path: Path = CONFIG_PATH) -> dict:
+    """Load and return the JSON configuration at ``path``."""
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -16,6 +17,7 @@ def load_config(path: Path = CONFIG_PATH) -> dict:
 class Reranker:
 
     def __init__(self, config_path=CONFIG_PATH):
+        """Load the configured cross-encoder model used for reranking."""
         self.config = load_config(config_path)
         self.model_name = self.config["cross_encoder_model_name"]
         print(f"Loading reranker model : {self.model_name}")
@@ -24,7 +26,7 @@ class Reranker:
     def rerank(
         self, query: str, documents: List[Document], top_k: int = 3
     ) -> List[Document]:
-
+        """Return up to ``top_k`` documents ranked by cross-encoder relevance."""
         if not documents:
             return []
 
@@ -39,7 +41,7 @@ class Reranker:
     def rerank_with_scores(
         self, query: str, documents: List[Document], top_k: int = 3
     ) -> List[Tuple[Document, float]]:
-
+        """Return up to ``top_k`` documents ranked with their cross-encoder scores."""
         if not documents:
             return []
 

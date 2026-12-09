@@ -11,6 +11,7 @@ CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "config.json"
 
 
 def load_config(path: Path = CONFIG_PATH) -> dict:
+    """Load and return the JSON configuration at ``path``."""
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -18,7 +19,7 @@ def load_config(path: Path = CONFIG_PATH) -> dict:
 class LLMReranker:
 
     def __init__(self, config_path=CONFIG_PATH):
-
+        """Configure the chat model used to score document relevance."""
         self.config = load_config(config_path)
         provider = self.config.get("llm_provider", "openai").lower()
         temperature = self.config.get("llm_temperature", 0.3)
@@ -40,7 +41,7 @@ class LLMReranker:
             raise ValueError(f"❌ Unsupported LLM provider: {provider}")
 
     def _score_document(self, query: str, document: str) -> float:
-
+        """Ask the LLM for a 0-to-10 relevance score, defaulting to zero on parse failure."""
         prompt = f"""
 You are a document relevance scorer.
 
@@ -71,7 +72,7 @@ Example:
     def rerank_with_scores(
         self, query: str, documents: List[Document], top_k: int = 3
     ) -> List[Tuple[Document, float]]:
-
+        """Return up to ``top_k`` documents sorted by descending LLM relevance score."""
         scored_docs = []
 
         for doc in documents:
@@ -85,7 +86,7 @@ Example:
         return scored_docs[:top_k]
 
     def rerank(self, query: str, documents: List[Document], top_k: int = 3):
-
+        """Return up to ``top_k`` documents ranked by LLM-assigned relevance."""
         ranked_docs = self.rerank_with_scores(
             query=query, documents=documents, top_k=top_k
         )

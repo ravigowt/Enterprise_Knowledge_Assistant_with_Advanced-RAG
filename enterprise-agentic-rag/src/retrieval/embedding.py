@@ -20,12 +20,13 @@ CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "config.json"
 
 
 def load_config(path: Path = CONFIG_PATH) -> dict:
+    """Load and return the JSON configuration at ``path``."""
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 def get_embedding_model(provider: str, embedded_model: str):
-
+    """Create the configured OpenAI or Google embedding model."""
     provider = provider.lower().strip()
 
     if provider == "openai":
@@ -57,7 +58,7 @@ def get_embedding_model(provider: str, embedded_model: str):
 class VectorStoreManager:
 
     def __init__(self, config: Optional[dict] = None):
-
+        """Configure embeddings and the selected local vector-store backend."""
         config = config or load_config()
         vector_cfg = config.get("vector_store", {})
 
@@ -71,7 +72,7 @@ class VectorStoreManager:
         )
 
     def create_index(self, documents):
-
+        """Create and persist a vector index for ``documents``."""
         if self.db_type == "faiss":
 
             vector_store = FAISS.from_documents(
@@ -95,7 +96,7 @@ class VectorStoreManager:
         raise ValueError(f"Unsupported vector DB: {self.db_type}")
 
     def load_index(self):
-
+        """Load the configured local vector index."""
         if self.db_type == "faiss":
 
             return FAISS.load_local(
@@ -111,19 +112,19 @@ class VectorStoreManager:
         raise ValueError(f"Unsupported vector DB: {self.db_type}")
 
     def similarity_search(self, query: str, k: int = 5):
-
+        """Return up to ``k`` documents most similar to ``query``."""
         db = self.load_index()
 
         return db.similarity_search(query=query, k=k)
 
     def similarity_search_with_score(self, query: str, k: int = 5):
-
+        """Return up to ``k`` similar documents together with backend scores."""
         db = self.load_index()
 
         return db.similarity_search_with_score(query=query, k=k)
 
     def get_retriever(self, k: int = 5):
-
+        """Return a retriever backed by the configured vector index."""
         db = self.load_index()
 
         return db.as_retriever(search_kwargs={"k": k})

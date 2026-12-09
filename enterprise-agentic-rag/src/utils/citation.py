@@ -13,6 +13,7 @@ class CitationEngine:
     """
 
     def __init__(self, top_k: int = 2):
+        """Initialize citation matching with a maximum of ``top_k`` sources per sentence."""
         self.top_k = top_k
         self.vectorizer = TfidfVectorizer(stop_words="english")
 
@@ -20,6 +21,7 @@ class CitationEngine:
     # Sentence splitter
     # -----------------------------------------------------
     def _split_sentences(self, text: str) -> List[str]:
+        """Split text on sentence punctuation and keep sentences longer than three words."""
         # Splits the input text into sentences using punctuation (., !, ?) as boundaries,
         # then returns only those sentences that have more than 3 words.
         sents = re.split(r"(?<=[.!?])\s+", text.strip())
@@ -29,6 +31,7 @@ class CitationEngine:
     # Build TF-IDF embedding for source docs
     # -----------------------------------------------------
     def _build_source_matrix(self, docs: List[Document]):
+        """Build a TF-IDF matrix from document contents and return it with the corpus."""
         # Converts the content of each document into a list (corpus),
         # then creates a TF-IDF matrix (X) representing the importance of each word in each document.
         # Returns both the matrix and the original text list.
@@ -40,6 +43,7 @@ class CitationEngine:
     # Match sentences → source docs
     # -----------------------------------------------------
     def generate_citations(self, summary: str, docs: List[Document]) -> str:
+        """Append matching source filenames to each eligible summary sentence."""
         sentences = self._split_sentences(summary)
         X, corpus = self._build_source_matrix(docs)
 

@@ -8,11 +8,15 @@ CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "config.json"
 
 
 def load_config(path: Path = CONFIG_PATH) -> dict:
+    """Load JSON configuration from the specified path."""
+
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 def get_llm():
+    """Create the configured OpenAI or Gemini language model."""
+
     config = load_config(CONFIG_PATH)
     provider = config.get("llm_provider", "openai").lower()
     temperature = config.get("llm_temperature", 0.3)
@@ -37,9 +41,12 @@ def get_llm():
 class QueryRouter:
 
     def __init__(self):
+        """Initialize the router with the configured language model."""
+
         self.llm = get_llm()
 
     def classify(self, question: str) -> str:
+        """Classify a question into one of the supported query routes."""
 
         prompt = f"""
 Classify the query.

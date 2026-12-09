@@ -15,6 +15,7 @@ class HallucinationGuard:
     """
 
     def __init__(self, threshold: float = 0.25):
+        """Initialize TF-IDF support scoring with the supplied similarity threshold."""
         self.vectorizer = TfidfVectorizer(stop_words="english")
         self.threshold = threshold
 
@@ -22,6 +23,7 @@ class HallucinationGuard:
     # Sentence splitting
     # ----------------------------
     def _split_sentences(self, text: str) -> List[str]:
+        """Split text on sentence punctuation and keep sentences longer than three words."""
         sents = re.split(r"(?<=[.!?])\s+", text.strip())
         return [s for s in sents if len(s.split()) > 3]
 
@@ -32,8 +34,7 @@ class HallucinationGuard:
         self, summary: str, docs: List[Document]
     ) -> List[Tuple[str, float, str]]:
         """
-        Compare each summary sentence against retrieved docs
-        and return (sentence, max_score, status).
+        Compare each summary sentence with retrieved documents and return support results.
         """
         sentences = self._split_sentences(summary)
         corpus = [d.page_content for d in docs]

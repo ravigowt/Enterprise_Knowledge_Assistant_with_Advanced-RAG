@@ -4,6 +4,7 @@ router = QueryRouter()
 
 
 def router_node(state):
+    """Classify the question and add its route and query to the state."""
 
     route = router.classify(state["question"])
 
@@ -11,6 +12,7 @@ def router_node(state):
 
 
 def search_node(state):
+    """Answer the current query using the standard search tool."""
 
     result = state["tools"].search_tool(state["query"])
 
@@ -21,6 +23,7 @@ def search_node(state):
 
 
 def summary_node(state):
+    """Answer the current query with a structured summary."""
 
     result = state["tools"].summary_tool(state["query"])
 
@@ -31,6 +34,7 @@ def summary_node(state):
 
 
 def compare_node(state):
+    """Answer the current query by comparing its requested entities."""
 
     result = state["tools"].compare_tool(state["query"])
 
@@ -41,6 +45,7 @@ def compare_node(state):
 
 
 def multihop_node(state):
+    """Answer the current query using multiple retrieved documents."""
 
     result = state["tools"].multi_hop_tool(state["query"])
 
