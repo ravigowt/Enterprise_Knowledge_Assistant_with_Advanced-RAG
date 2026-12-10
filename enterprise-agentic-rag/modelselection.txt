@@ -1,12 +1,17 @@
 open AI
 "llm_provider": "openai"
+"llm_model_name":"gpt-4o-mini",
 "embedding_provider": "openai",
 "embedding_model" : "text-embedding-3-small"
+"llm_rerank_model_name":"gpt-4o-mini",
+
 
 Gemini AI
 "llm_provider": "gemini/google"
+"llm_model_name":"gemini-1.5-flash",
 "embedding_provider": "gemini/google",
 "embedding_model" : "models/gemini-embedding-001"
+ "llm_rerank_model_name":"gemini-2.5-flash",
 
  "vector_store": {
     "type": "chroma", 
@@ -21,10 +26,3 @@ Gemini AI
        "storage_path": "vectorstores/faiss_index"
     }
   },
-
-cross_encoder_model
-ms-marco-MiniLM-L-6-v2
-ms-marco-MiniLM-L-12-v2
-bge-reranker-base
-bge-reranker-large
-mxbai-rerank-base-v1
