@@ -1,11 +1,11 @@
 {
   "llm_provider": "gemini",
-  "llm_model_name":"gemini-1.5-flash",
+  "llm_model_name":"gemini-3.5-flash-lite",
   "llm_temperature":"0.2",
   "embedding_provider": "gemini",
   "embedding_model" : "models/embedding-001",
   "cross_encoder_model_name": "cross-encoder/ms-marco-MiniLM-L-6-v2",
-  "llm_rerank_model_name":"gemini-2.5-flash",
+  "llm_rerank_model_name":"gemini-3.5-flash-lite",
   "vector_store": {
     "type": "faiss", 
     "local": {

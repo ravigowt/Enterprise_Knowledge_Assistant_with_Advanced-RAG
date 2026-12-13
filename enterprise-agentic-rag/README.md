@@ -123,7 +123,9 @@ git clone https://github.com/ravigowt/Enterprise_Knowledge_Assistant_with_Advanc
 cd enterprise-agentic-rag
 ```
 
-### Create Environment
+### Create Environment\
+
+install python version 3.14.2
 
 ```bash
 python -m venv venv311

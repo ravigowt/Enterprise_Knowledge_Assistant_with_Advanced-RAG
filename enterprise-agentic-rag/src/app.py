@@ -82,9 +82,11 @@ with st.sidebar:
     config = load_config(llm_config)
     st.info(f"Model: {config["llm_model_name"]}")
 
+    process_btn = st.button("Process & Index Documents")
+
     mode = st.radio("Mode", ["Standard RAG", "Agentic AI"])
 
-    process_btn = st.button("Process & Index Documents")
+   
 
 # --------------------------------------------------
 # Build Knowledge Base
