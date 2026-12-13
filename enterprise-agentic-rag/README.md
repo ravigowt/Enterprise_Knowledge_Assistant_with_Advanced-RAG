@@ -202,13 +202,11 @@ http://localhost:8501
 
 #### OpenAI
 
-- gpt-4o-mini
-- gpt-4.1-mini
+change the model in the config\config_open_ai.json
 
 #### Gemini
 
-- gemini-1.5-flash
-- gemini-1.5-pro
+change the model in the config\config_google.json
 
 ---
 
